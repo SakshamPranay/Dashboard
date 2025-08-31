@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Notice Board - Sanvardhini Society</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <i class="fas fa-bullhorn"></i>
+                Community Notice Board
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showPostModal()">
+                    <i class="fas fa-plus"></i>
+                    New Post
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='admin.html'">
+                    <i class="fas fa-cog"></i>
+                    Admin
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search posts..." onkeyup="filterPosts()">
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Filter -->
+    <section class="category-filter">
+        <div class="container">
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all" onclick="filterByCategory('all')">
+                    <i class="fas fa-th"></i>
+                    All Posts
+                </button>
+                <button class="category-btn" data-category="announcements" onclick="filterByCategory('announcements')">
+                    <i class="fas fa-megaphone"></i>
+                    Announcements
+                </button>
+                <button class="category-btn" data-category="events" onclick="filterByCategory('events')">
+                    <i class="fas fa-calendar-alt"></i>
+                    Events
+                </button>
+                <button class="category-btn" data-category="marketplace" onclick="filterByCategory('marketplace')">
+                    <i class="fas fa-shopping-cart"></i>
+                    Marketplace
+                </button>
+                <button class="category-btn" data-category="services" onclick="filterByCategory('services')">
+                    <i class="fas fa-wrench"></i>
+                    Services
+                </button>
+                <button class="category-btn" data-category="lost-found" onclick="filterByCategory('lost-found')">
+                    <i class="fas fa-search-location"></i>
+                    Lost & Found
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Posts Section -->
+    <main class="posts-section">
+        <div class="container">
+            <div id="postsContainer" class="posts-grid">
+                <!-- Posts will be dynamically loaded here -->
+            </div>
+            <div id="noPostsMessage" class="no-posts" style="display: none;">
+                <i class="fas fa-clipboard"></i>
+                <h3>No posts found</h3>
+                <p>Be the first to post something for the community!</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Post Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Post</h2>
+                <span class="close" onclick="hidePostModal()">&times;</span>
+            </div>
+            <form id="postForm" onsubmit="submitPost(event)">
+                <div class="form-group">
+                    <label for="postTitle">Title *</label>
+                    <input type="text" id="postTitle" required maxlength="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="postCategory">Category *</label>
+                    <select id="postCategory" required>
+                        <option value="">Select a category</option>
+                        <option value="announcements">Announcements</option>
+                        <option value="events">Events</option>
+                        <option value="marketplace">Marketplace</option>
+                        <option value="services">Services</option>
+                        <option value="lost-found">Lost & Found</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="postDescription">Description *</label>
+                    <textarea id="postDescription" required maxlength="500" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="postContact">Contact Information</label>
+                    <input type="text" id="postContact" placeholder="Phone number or email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="posterName">Your Name *</label>
+                    <input type="text" id="posterName" required maxlength="50">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="hidePostModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Sanvardhini Society Community Notice Board. All rights reserved.</p>
+            <p>Developed for community communication and engagement.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

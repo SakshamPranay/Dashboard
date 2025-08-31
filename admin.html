@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Community Notice Board</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            padding: 2rem 0;
+            color: white;
+            text-align: center;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .admin-actions {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+        
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            background: #e9ecef;
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .action-btn i {
+            font-size: 1.5rem;
+            color: #3498db;
+        }
+        
+        .posts-management {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+        
+        .posts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .posts-table th,
+        .posts-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .posts-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .table-actions button {
+            padding: 0.3rem 0.6rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-approve {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-reject {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .posts-table {
+                font-size: 0.8rem;
+            }
+            
+            .posts-table th,
+            .posts-table td {
+                padding: 0.5rem;
+            }
+            
+            .table-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container">
+            <h1>
+                <i class="fas fa-cogs"></i>
+                Admin Panel
+            </h1>
+            <p>Manage your community notice board</p>
+            <div style="margin-top: 1rem;">
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Notice Board
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="padding-top: 2rem;">
+        <!-- Statistics -->
+        <section class="admin-stats" id="adminStats">
+            <!-- Stats will be loaded here -->
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="admin-actions">
+            <h2>Quick Actions</h2>
+            <div class="action-grid">
+                <button class="action-btn" onclick="clearAllPosts()">
+                    <i class="fas fa-trash-alt"></i>
+                    <div>
+                        <div style="font-weight: 600;">Clear All Posts</div>
+                        <small style="color: #6c757d;">Remove all posts from the board</small>
+                    </div>
+                </button>
+                
+                <button class="action-btn" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    <div>
+                        <div style="font-weight: 600;">Export Data</div>
+                        <small style="color: #6c757d;">Download posts as JSON file</small>
+                    </div>
+                </button>
+                
+                <button class="action-btn" onclick="document.getElementById('importFile').click()">
+                    <i class="fas fa-upload"></i>
+                    <div>
+                        <div style="font-weight: 600;">Import Data</div>
+                        <small style="color: #6c757d;">Upload posts from JSON file</small>
+                    </div>
+                </button>
+                
+                <button class="action-btn" onclick="loadSampleData()">
+                    <i class="fas fa-database"></i>
+                    <div>
+                        <div style="font-weight: 600;">Load Sample Data</div>
+                        <small style="color: #6c757d;">Add sample posts for testing</small>
+                    </div>
+                </button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+        </section>
+
+        <!-- Posts Management -->
+        <section class="posts-management">
+            <h2>Posts Management</h2>
+            <div class="table-responsive">
+                <table class="posts-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Author</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="postsTableBody">
+                        <!-- Posts will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Admin Panel JavaScript
+        class AdminPanel {
+            constructor() {
+                this.communityBoard = new CommunityBoard();
+                this.init();
+            }
+
+            init() {
+                this.updateStats();
+                this.loadPostsTable();
+            }
+
+            updateStats() {
+                const posts = this.communityBoard.posts;
+                const stats = {
+                    total: posts.length,
+                    approved: posts.filter(p => p.approved).length,
+                    pending: posts.filter(p => !p.approved).length,
+                    categories: new Set(posts.map(p => p.category)).size
+                };
+
+                const statsContainer = document.getElementById('adminStats');
+                statsContainer.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.total}</div>
+                        <div class="stat-label">Total Posts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.approved}</div>
+                        <div class="stat-label">Approved Posts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.pending}</div>
+                        <div class="stat-label">Pending Approval</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.categories}</div>
+                        <div class="stat-label">Active Categories</div>
+                    </div>
+                `;
+            }
+
+            loadPostsTable() {
+                const tbody = document.getElementById('postsTableBody');
+                const posts = this.communityBoard.posts.sort((a, b) => b.timestamp - a.timestamp);
+
+                if (posts.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 2rem; color: #6c757d;">
+                                No posts found. <a href="index.html">Create your first post</a>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = posts.map(post => `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600; margin-bottom: 0.2rem;">${post.title}</div>
+                            <div style="font-size: 0.8rem; color: #6c757d;">${post.description.substring(0, 60)}...</div>
+                        </td>
+                        <td>
+                            <span class="status-badge" style="background: #e3f2fd; color: #1976d2;">
+                                ${post.category.replace('-', ' & ').replace(/\b\w/g, l => l.toUpperCase())}
+                            </span>
+                        </td>
+                        <td>
+                            <div>${post.posterName}</div>
+                            ${post.contact ? `<div style="font-size: 0.8rem; color: #6c757d;">${post.contact}</div>` : ''}
+                        </td>
+                        <td>${this.communityBoard.formatDate(post.timestamp)}</td>
+                        <td>
+                            <span class="status-badge ${post.approved ? 'status-approved' : 'status-pending'}">
+                                ${post.approved ? 'Approved' : 'Pending'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                ${!post.approved ? `
+                                    <button class="btn-approve" onclick="adminPanel.approvePost('${post.id}')">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                ` : ''}
+                                <button class="btn-delete" onclick="adminPanel.deletePost('${post.id}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            approvePost(postId) {
+                const post = this.communityBoard.posts.find(p => p.id === postId);
+                if (post) {
+                    post.approved = true;
+                    this.communityBoard.savePosts();
+                    this.updateStats();
+                    this.loadPostsTable();
+                    this.communityBoard.showNotification('Post approved successfully!', 'success');
+                }
+            }
+
+            deletePost(postId) {
+                if (confirm('Are you sure you want to delete this post?')) {
+                    this.communityBoard.posts = this.communityBoard.posts.filter(p => p.id !== postId);
+                    this.communityBoard.savePosts();
+                    this.updateStats();
+                    this.loadPostsTable();
+                    this.communityBoard.showNotification('Post deleted successfully!', 'success');
+                }
+            }
+
+            clearAllPosts() {
+                if (confirm('Are you sure you want to delete ALL posts? This action cannot be undone.')) {
+                    this.communityBoard.posts = [];
+                    this.communityBoard.savePosts();
+                    this.updateStats();
+                    this.loadPostsTable();
+                    this.communityBoard.showNotification('All posts cleared successfully!', 'success');
+                }
+            }
+
+            exportData() {
+                const data = {
+                    posts: this.communityBoard.posts,
+                    exportDate: new Date().toISOString(),
+                    version: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `community-board-export-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                this.communityBoard.showNotification('Data exported successfully!', 'success');
+            }
+
+            importData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.posts && Array.isArray(data.posts)) {
+                            if (confirm(`Import ${data.posts.length} posts? This will replace existing data.`)) {
+                                this.communityBoard.posts = data.posts;
+                                this.communityBoard.savePosts();
+                                this.updateStats();
+                                this.loadPostsTable();
+                                this.communityBoard.showNotification(`Imported ${data.posts.length} posts successfully!`, 'success');
+                            }
+                        } else {
+                            this.communityBoard.showNotification('Invalid file format. Please upload a valid JSON export file.', 'error');
+                        }
+                    } catch (error) {
+                        this.communityBoard.showNotification('Error reading file. Please check the file format.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+
+            loadSampleData() {
+                if (confirm('Load sample data? This will add demonstration posts to your board.')) {
+                    this.communityBoard.loadSampleData();
+                    this.updateStats();
+                    this.loadPostsTable();
+                    this.communityBoard.showNotification('Sample data loaded successfully!', 'success');
+                }
+            }
+        }
+
+        // Global functions
+        let adminPanel;
+
+        function clearAllPosts() {
+            adminPanel.clearAllPosts();
+        }
+
+        function exportData() {
+            adminPanel.exportData();
+        }
+
+        function importData(event) {
+            adminPanel.importData(event);
+        }
+
+        function loadSampleData() {
+            adminPanel.loadSampleData();
+        }
+
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', function() {
+            adminPanel = new AdminPanel();
+        });
+    </script>
+</body>
+</html>
